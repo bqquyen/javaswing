@@ -1,0 +1,6 @@
+CREATE DATABASE QLDiem;
+USE QLDiem;
+
+CREATE LOGIN [user] WITH PASSWORD = 'Pass123!';
+CREATE USER [user] FOR LOGIN [user];
+ALTER ROLE db_owner ADD MEMBER [user];

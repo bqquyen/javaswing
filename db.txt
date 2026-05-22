@@ -1,0 +1,33 @@
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+
+public class db {
+
+    private static final String URL =
+            "jdbc:sqlserver://localhost:1433;databaseName=QLDiem;encrypt=false;trustServerCertificate=true";
+
+    private static final String USER = "sa";
+    private static final String PASSWORD = "Ngn919191*"; 
+
+    public static Connection getConnection() {
+        try {
+            Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
+            System.out.println("Connected SQL Server successfully!");
+            return conn;
+        } catch (SQLException e) {
+            System.out.println("Connection failed!");
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public static void main(String[] args) {
+        getConnection();
+    }
+}
+
+//javac -cp .:mssql-jdbc-13.4.0.jre11.jar db.java
+
+
+//them do tuoi trong pham vi
