@@ -8,17 +8,17 @@ import java.util.List;
 import dao.lopdao.KhoiItem;
 import dao.lopdao.LopNamHoc;
 import service.lopsv;
-import ui.util.timkiem;
-import ui.util.UIConfig;
+import ui.util.timKiem;
+import ui.util.CauHinhGiaoDien;
 
-public class DiemAdminUI extends JFrame {
+public class QuanLyDiem extends JFrame {
     private final lopsv lSvc = new lopsv();
     private JComboBox<String> cbNamHoc;
     private JComboBox<KhoiItem> cbKhoi;
     private JTextField txtTimLop;
     private JPanel bangLop;
 
-    public DiemAdminUI() {
+    public QuanLyDiem() {
         setTitle("Quản lý điểm — Chọn lớp");
         setSize(780, 560);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -65,7 +65,7 @@ public class DiemAdminUI extends JFrame {
         add(bangLoc, BorderLayout.NORTH);
         add(trungTam, BorderLayout.CENTER);
         taiDanhSachLop();
-        UIConfig.prepareFrame(this);
+        CauHinhGiaoDien.prepareFrame(this);
     }
 
     private void themTatCaKhoi(JComboBox<KhoiItem> cb) {
@@ -99,7 +99,7 @@ public class DiemAdminUI extends JFrame {
 
         List<LopNamHoc> hien = new ArrayList<>();
         for (LopNamHoc ln : ds) {
-            if (!tim.isEmpty() && !timkiem.khop(ln.tenLop, tim) && !timkiem.khop(ln.hienThi(), tim)) continue;
+            if (!tim.isEmpty() && !timKiem.khop(ln.tenLop, tim) && !timKiem.khop(ln.hienThi(), tim)) continue;
             hien.add(ln);
         }
 

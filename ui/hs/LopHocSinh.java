@@ -10,12 +10,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 // Màn hình lớp dành cho học sinh: xem thông tin lớp theo năm học
-public class LopHSUI extends JFrame {
+public class LopHocSinh extends JFrame {
     private final String maHS;
     private JTable bangDuLieu;
     private DefaultTableModel moHinhBang;
 
-    public LopHSUI(String maHS) {
+    public LopHocSinh(String maHS) {
         this.maHS = maHS;
         khoiTaoGiaoDien();
         taiDuLieu();

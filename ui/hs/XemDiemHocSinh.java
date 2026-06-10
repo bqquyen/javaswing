@@ -10,10 +10,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import ui.util.timkiem;
+import ui.util.timKiem;
 
 // Màn hình điểm dành cho học sinh: xem điểm theo môn, học kỳ (gồm CLISE tách riêng khỏi Toán)
-public class DiemHSUI extends JFrame {
+public class XemDiemHocSinh extends JFrame {
     private final String maHS;
     private JTable bangDuLieuMonHoc;
     private JTable bangDuLieuCLISE;
@@ -23,7 +23,7 @@ public class DiemHSUI extends JFrame {
     private JComboBox<String> cbMonCLISE;
     private final List<String[]> dsMon = new ArrayList<>();
 
-    public DiemHSUI(String maHS) {
+    public XemDiemHocSinh(String maHS) {
         this.maHS = maHS;
         taiDanhSachMon();
         khoiTaoGiaoDien();
@@ -212,7 +212,7 @@ public class DiemHSUI extends JFrame {
         }
         for (int dong = 0; dong < bangDuLieuMonHoc.getRowCount(); dong++) {
             String tenMon = String.valueOf(bangDuLieuMonHoc.getValueAt(dong, 0));
-            if (timkiem.khop(tenMon, tuKhoa)) {
+            if (timKiem.khop(tenMon, tuKhoa)) {
                 bangDuLieuMonHoc.setRowSelectionInterval(dong, dong);
                 bangDuLieuMonHoc.scrollRectToVisible(bangDuLieuMonHoc.getCellRect(dong, 0, true));
                 return;
@@ -228,7 +228,7 @@ public class DiemHSUI extends JFrame {
         }
         for (int dong = 0; dong < bangDuLieuCLISE.getRowCount(); dong++) {
             String tenMon = String.valueOf(bangDuLieuCLISE.getValueAt(dong, 0));
-            if (timkiem.khop(tenMon, tuKhoa)) {
+            if (timKiem.khop(tenMon, tuKhoa)) {
                 bangDuLieuCLISE.setRowSelectionInterval(dong, dong);
                 bangDuLieuCLISE.scrollRectToVisible(bangDuLieuCLISE.getCellRect(dong, 0, true));
                 return;

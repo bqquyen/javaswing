@@ -114,9 +114,9 @@ public class diemdao {
             ketQua.put(hs.maHS, hang);
         }
 
+        // Dùng MaLop + MaNamHoc trực tiếp trong bảng Diem
         String sql = "SELECT d.ID, d.MaHS, d.MaHK, d.Loai, d.Diem FROM Diem d " +
-                     "JOIN HocSinh_Lop hsl ON hsl.MaHS = d.MaHS " +
-                     "WHERE hsl.MaLop = ? AND hsl.MaNamHoc = ? AND d.MaMon = ? " +
+                     "WHERE d.MaLop = ? AND d.MaNamHoc = ? AND d.MaMon = ? " +
                      "ORDER BY d.MaHS, d.MaHK, d.Loai, d.ID";
         try (Connection conn = db.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -152,8 +152,8 @@ public class diemdao {
         return ketQua;
     }
 
-    public boolean capNhatHoacThemDiem(String maHS, int maMon, int maHK, String loai,
-                                       BigDecimal diem, Integer idCu) {
+    public boolean capNhatHoacThemDiem(String maHS, int maLop, int maMon, int maHK, String loai,
+                                       BigDecimal diem, Integer idCu, String maNamHoc) {
         try {
             if (idCu != null) {
                 if (diem == null) {
@@ -173,14 +173,17 @@ public class diemdao {
                 }
             }
             if (diem == null) return true;
-            String sql = "INSERT INTO Diem(MaHS, MaMon, MaHK, Loai, Diem) VALUES(?,?,?,?,?)";
+
+            String sql = "INSERT INTO Diem(MaHS, MaLop, MaMon, MaHK, MaNamHoc, Loai, Diem) VALUES(?,?,?,?,?,?,?)";
             try (Connection conn = db.getConnection();
                  PreparedStatement ps = conn.prepareStatement(sql)) {
                 ps.setString(1, maHS);
-                ps.setInt(2, maMon);
-                ps.setInt(3, maHK);
-                ps.setString(4, loai);
-                ps.setBigDecimal(5, diem);
+                ps.setInt(2, maLop);
+                ps.setInt(3, maMon);
+                ps.setInt(4, maHK);
+                ps.setString(5, maNamHoc);
+                ps.setString(6, loai);
+                ps.setBigDecimal(7, diem);
                 return ps.executeUpdate() > 0;
             }
         } catch (SQLException e) {

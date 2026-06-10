@@ -10,12 +10,12 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 // Màn hình lớp dành cho giáo viên: danh sách lớp được phân công giảng dạy/chủ nhiệm
-public class LopGVUI extends JFrame {
+public class LopGiaoVien extends JFrame {
     private final Integer maGV;
     private JTable bangDuLieu;
     private DefaultTableModel moHinhBang;
 
-    public LopGVUI(Integer maGV) {
+    public LopGiaoVien(Integer maGV) {
         this.maGV = maGV;
         khoiTaoGiaoDien();
         taiDuLieu();

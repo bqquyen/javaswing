@@ -5,11 +5,11 @@ import dao.lopdao;
 import dao.lopdao.LopNamHoc;
 import ui.admin.HSTheoLopUI;
 
-public class GVLopChonUI extends JFrame {
+public class ChonLopGiaoVien extends JFrame {
     private final Integer gvId;
     private JPanel bangLop;
 
-    public GVLopChonUI(Integer gvId) {
+    public ChonLopGiaoVien(Integer gvId) {
         this.gvId = gvId;
         setTitle("Quản lý học sinh — Chọn lớp");
         setSize(720, 520);

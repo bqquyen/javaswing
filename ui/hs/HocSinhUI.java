@@ -1,105 +1,134 @@
 package ui.hs;
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-import java.sql.*;
-import database.db;
+import ui.loginui;
+import ui.util.CauHinhGiaoDien;
 
-// Màn hình chính cho học sinh đăng nhập
 public class HocSinhUI extends JFrame {
-    private String maHS;
+    private final String maHS;
+    private final CardLayout contentLayout = new CardLayout();
+    private final JPanel contentPanel = new JPanel(contentLayout);
+    private JPanel sidebarPanel;
+    private boolean sidebarVisible = false;
+    private static final int SIDEBAR_WIDTH = 200;
+    private JPanel root;
 
     public HocSinhUI(String maHS) {
         this.maHS = maHS;
 
-        setTitle("Giao diện chính - Học sinh");
-        setSize(800, 600);
+        setTitle("Học sinh - Hệ thống quản lý điểm trường trung học Vinschool");
+        setSize(1200, 700);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
+        setResizable(true);
+        getContentPane().setBackground(new Color(0x262265));
 
-        // Thanh menu
-        JMenuBar thanhMenu = new JMenuBar();
-        JMenu menuDiem = new JMenu("Điểm");
-        JMenuItem mucXemDiem = new JMenuItem("Xem điểm của tôi");
-        mucXemDiem.addActionListener(e -> new DiemHSUI(maHS).setVisible(true));
-        menuDiem.add(mucXemDiem);
-        JMenuItem mucXemLop = new JMenuItem("Xem lớp theo năm học");
-        mucXemLop.addActionListener(e -> new LopHSUI(maHS).setVisible(true));
-        menuDiem.add(mucXemLop);
+        // Content panels
+        contentPanel.add(new BangDieuKhienHS(maHS), "dashboard");
+        contentPanel.add(new BangDieuKhienHSDiem(maHS), "diem");
+        contentPanel.add(new CaiDatHS(), "settings");
 
-        JMenu menuThongTin = new JMenu("Thông tin");
-        JMenuItem mucCaNhan = new JMenuItem("Thông tin cá nhân");
-        mucCaNhan.addActionListener(e -> hienThongTinCaNhan());
-        menuThongTin.add(mucCaNhan);
+        // Sidebar
+        sidebarPanel = new JPanel();
+        sidebarPanel.setLayout(new BoxLayout(sidebarPanel, BoxLayout.Y_AXIS));
+        sidebarPanel.setBackground(new Color(0x1a1a4e));
+        sidebarPanel.setBorder(BorderFactory.createEmptyBorder(8, 0, 8, 0));
 
-        thanhMenu.add(menuDiem);
-        thanhMenu.add(menuThongTin);
-        setJMenuBar(thanhMenu);
+        JLabel lblMenu = new JLabel("  MENU  ");
+        lblMenu.setFont(new Font("Arial", Font.BOLD, 16));
+        lblMenu.setForeground(Color.WHITE);
+        lblMenu.setAlignmentX(Component.CENTER_ALIGNMENT);
+        sidebarPanel.add(lblMenu);
+        sidebarPanel.add(Box.createVerticalStrut(12));
 
-        // Nội dung chính
-        JPanel noiDungChinh = new JPanel(new BorderLayout());
-        JLabel lblChaoMung = new JLabel("Chào mừng học sinh " + maHS + "!", JLabel.CENTER);
-        noiDungChinh.add(lblChaoMung, BorderLayout.CENTER);
+        String[][] menu = {
+            {"Trang chủ", "dashboard"},
+            {"Xem điểm", "diem"},
+            {"Cài đặt", "settings"},
+        };
 
-        add(noiDungChinh);
-    }
-
-    // Hiển thị bảng điểm của học sinh
-    private void hienBangDiem() {
-        JFrame cuaSo = new JFrame("Bảng điểm của tôi");
-        cuaSo.setSize(600, 400);
-        cuaSo.setLocationRelativeTo(this);
-
-        String[] tenCot = {"Môn học", "Điểm giữa kỳ", "Điểm cuối kỳ"};
-        DefaultTableModel moHinhBang = new DefaultTableModel(tenCot, 0);
-
-        try (Connection ketNoi = db.getConnection();
-             PreparedStatement lenhTruyVan = ketNoi.prepareStatement(
-                     "SELECT m.TenMon, d.DiemGiuaKy, d.DiemCuoiKy " +
-                     "FROM Diem d JOIN MonHoc m ON d.MaMon = m.MaMon " +
-                     "WHERE d.MaHS = ?")) {
-            lenhTruyVan.setString(1, maHS);
-            ResultSet ketQua = lenhTruyVan.executeQuery();
-            while (ketQua.next()) {
-                moHinhBang.addRow(new Object[]{
-                        ketQua.getString("TenMon"),
-                        ketQua.getFloat("DiemGiuaKy"),
-                        ketQua.getFloat("DiemCuoiKy")
-                });
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
+        for (String[] item : menu) {
+            JButton btn = createSidebarButton(item[0], item[1]);
+            btn.setAlignmentX(Component.CENTER_ALIGNMENT);
+            sidebarPanel.add(btn);
+            sidebarPanel.add(Box.createVerticalStrut(6));
         }
 
-        JTable bangDuLieu = new JTable(moHinhBang);
-        cuaSo.add(new JScrollPane(bangDuLieu), BorderLayout.CENTER);
-        cuaSo.setVisible(true);
+        sidebarPanel.add(Box.createVerticalGlue());
+
+        JButton btnLogout = createSidebarButton("Đăng xuất", null);
+        btnLogout.setAlignmentX(Component.CENTER_ALIGNMENT);
+        btnLogout.setBackground(new Color(0xffb400));
+        btnLogout.addActionListener(e -> {
+            for (Frame f : Frame.getFrames()) {
+                f.dispose();
+            }
+            new loginui().setVisible(true);
+        });
+        sidebarPanel.add(btnLogout);
+
+        // Top bar with Menu button
+        JPanel topBar = new JPanel(new BorderLayout());
+        topBar.setBackground(new Color(0x1a1a4e));
+        JButton btnMenu = new JButton("Menu");
+        btnMenu.setFont(new Font("Arial", Font.BOLD, 14));
+        btnMenu.setForeground(Color.WHITE);
+        btnMenu.setBackground(new Color(0x3451a8));
+        btnMenu.setFocusPainted(false);
+        btnMenu.setBorder(BorderFactory.createEmptyBorder(8, 20, 8, 20));
+        btnMenu.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btnMenu.addActionListener(e -> toggleSidebar());
+        topBar.add(btnMenu, BorderLayout.WEST);
+
+        JLabel lblTitle = new JLabel("Hệ thống quản lý điểm trường trung học Vinschool", JLabel.CENTER);
+        lblTitle.setFont(new Font("Arial", Font.BOLD, 15));
+        lblTitle.setForeground(Color.WHITE);
+        topBar.add(lblTitle, BorderLayout.CENTER);
+
+        // Root panel
+        root = new JPanel(new BorderLayout());
+        root.add(topBar, BorderLayout.NORTH);
+        root.add(sidebarPanel, BorderLayout.WEST);
+        root.add(contentPanel, BorderLayout.CENTER);
+
+        // Start with sidebar visible
+        sidebarPanel.setPreferredSize(new Dimension(SIDEBAR_WIDTH, 0));
+        sidebarVisible = true;
+
+        add(root, BorderLayout.CENTER);
+        contentLayout.show(contentPanel, "dashboard");
+        CauHinhGiaoDien.prepareFrame(this);
     }
 
-    // Hiển thị thông tin cá nhân
-    private void hienThongTinCaNhan() {
-        JFrame cuaSo = new JFrame("Thông tin cá nhân");
-        cuaSo.setSize(400, 300);
-        cuaSo.setLocationRelativeTo(this);
+    public void navigateTo(String card) {
+        contentLayout.show(contentPanel, card);
+        if (sidebarVisible) toggleSidebar();
+    }
 
-        JTextArea txtThongTin = new JTextArea();
-        txtThongTin.setEditable(false);
-
-        try (Connection ketNoi = db.getConnection();
-             PreparedStatement lenhTruyVan = ketNoi.prepareStatement(
-                     "SELECT HoTen, NgaySinh, Email FROM HocSinh WHERE MaHS = ?")) {
-            lenhTruyVan.setString(1, maHS);
-            ResultSet ketQua = lenhTruyVan.executeQuery();
-            if (ketQua.next()) {
-                txtThongTin.setText("Họ tên: " + ketQua.getString("HoTen") + "\n" +
-                                "Ngày sinh: " + ketQua.getDate("NgaySinh") + "\n" +
-                                "Email: " + ketQua.getString("Email"));
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
+    private JButton createSidebarButton(String text, String card) {
+        JButton btn = new JButton(text);
+        btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
+        btn.setMinimumSize(new Dimension(40, 42));
+        btn.setFont(new Font("Arial", Font.BOLD, 14));
+        btn.setForeground(Color.WHITE);
+        btn.setBackground(new Color(0x3451a8));
+        btn.setFocusPainted(false);
+        btn.setBorder(BorderFactory.createEmptyBorder(6, 15, 6, 15));
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        if (card != null) {
+            btn.addActionListener(e -> contentLayout.show(contentPanel, card));
         }
+        return btn;
+    }
 
-        cuaSo.add(new JScrollPane(txtThongTin), BorderLayout.CENTER);
-        cuaSo.setVisible(true);
+    private void toggleSidebar() {
+        sidebarVisible = !sidebarVisible;
+        int w = sidebarVisible ? SIDEBAR_WIDTH : 0;
+        sidebarPanel.setPreferredSize(new Dimension(w, 0));
+        sidebarPanel.setMinimumSize(new Dimension(0, 0));
+        sidebarPanel.setMaximumSize(new Dimension(SIDEBAR_WIDTH, Integer.MAX_VALUE));
+        sidebarPanel.revalidate();
+        root.revalidate();
+        root.repaint();
     }
 }

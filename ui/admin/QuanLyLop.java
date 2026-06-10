@@ -4,14 +4,14 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import dao.lopdao.LopNamHoc;
 import service.lopsv;
-import ui.util.UIConfig;
+import ui.util.CauHinhGiaoDien;
 
-public class LopAdminUI extends JFrame {
+public class QuanLyLop extends JFrame {
     private final lopsv lSvc = new lopsv();
     private JTable bangDuLieu;
     private DefaultTableModel moHinhBang;
 
-    public LopAdminUI() {
+    public QuanLyLop() {
         setTitle("Quản lý lớp");
         setSize(800, 500);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -40,7 +40,7 @@ public class LopAdminUI extends JFrame {
 
         add(khungCuon, BorderLayout.CENTER);
         add(bangNut, BorderLayout.SOUTH);
-        UIConfig.prepareFrame(this);
+        CauHinhGiaoDien.prepareFrame(this);
     }
 
     private void taiDuLieu() {

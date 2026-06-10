@@ -14,11 +14,11 @@ import dao.lopdao.LopNamHoc;
 import dao.hsdao;
 import model.hocsinh;
 import service.lopsv;
-import ui.util.bolocdodai;
-import ui.util.timkiem;
-import ui.util.UIConfig;
+import ui.util.locDoDai;
+import ui.util.timKiem;
+import ui.util.CauHinhGiaoDien;
 
-public class HSAdminUI extends JFrame {
+public class QuanLyHocSinh extends JFrame {
     private final lopsv lSvc = new lopsv();
     private JComboBox<String> cbNamHoc;
     private JComboBox<KhoiItem> cbKhoi;
@@ -26,7 +26,7 @@ public class HSAdminUI extends JFrame {
     private JPanel bangLop;
     private List<LopNamHoc> dsLocHien = new ArrayList<>();
 
-    public HSAdminUI() {
+    public QuanLyHocSinh() {
         setTitle("Quản lý học sinh & lớp");
         setSize(780, 580);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -99,7 +99,7 @@ public class HSAdminUI extends JFrame {
         add(trungTam, BorderLayout.CENTER);
         add(bangDuoi, BorderLayout.SOUTH);
         taiDanhSachLop();
-        UIConfig.prepareFrame(this);
+        CauHinhGiaoDien.prepareFrame(this);
     }
 
     private void themTatCaCombo(JComboBox<KhoiItem> cb) {
@@ -132,7 +132,7 @@ public class HSAdminUI extends JFrame {
         String tim = txtTimLop.getText().trim();
         List<LopNamHoc> ds = lSvc.getLopNamHocFiltered(layNamHocLoc(), layMaKhoiLoc(), null);
         for (LopNamHoc ln : ds) {
-            if (!tim.isEmpty() && !timkiem.khop(ln.tenLop, tim) && !timkiem.khop(ln.hienThi(), tim)) continue;
+            if (!tim.isEmpty() && !timKiem.khop(ln.tenLop, tim) && !timKiem.khop(ln.hienThi(), tim)) continue;
             dsLocHien.add(ln);
         }
 
@@ -253,7 +253,7 @@ public class HSAdminUI extends JFrame {
         JPanel bangLoc = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
 
         JTextField txtTimKiem = new JTextField(15);
-        ((AbstractDocument) txtTimKiem.getDocument()).setDocumentFilter(new bolocdodai(50));
+        ((AbstractDocument) txtTimKiem.getDocument()).setDocumentFilter(new locDoDai(50));
         bangLoc.add(new JLabel("Tìm:"));
         bangLoc.add(txtTimKiem);
 
@@ -351,7 +351,7 @@ public class HSAdminUI extends JFrame {
                 capNhatOverlay.run();
                 return;
             }
-            if (timkiem.boDau(tim).length() < 2) {
+            if (timKiem.boDau(tim).length() < 2) {
                 moHinhBang.setRowCount(0);
                 lblOverlay.setText("Nhập ít nhất 2 ký tự để tìm kiếm học sinh");
                 scrollBang.setViewportView(bangOverlay);
@@ -370,8 +370,8 @@ public class HSAdminUI extends JFrame {
             moHinhBang.setRowCount(0);
             List<hocsinh> loc = new ArrayList<>();
             for (hocsinh hs : dsGoc) {
-                if (!timkiem.khopSearch(hs.getHoTen(), tim) && !timkiem.khopSearch(hs.getMaHS(), tim)
-                    && !timkiem.khopSearch(hs.getEmail() != null ? hs.getEmail() : "", tim)) continue;
+                if (!timKiem.khopSearch(hs.getHoTen(), tim) && !timKiem.khopSearch(hs.getMaHS(), tim)
+                    && !timKiem.khopSearch(hs.getEmail() != null ? hs.getEmail() : "", tim)) continue;
                 if (!"Tất cả".equals(gt) && !gt.equals(hs.getGioiTinh())) continue;
                 if (ngay != null && hs.getNgaySinh().getDayOfMonth() != ngay) continue;
                 if (thang != null && hs.getNgaySinh().getMonthValue() != thang) continue;

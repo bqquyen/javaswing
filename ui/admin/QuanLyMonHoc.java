@@ -8,9 +8,9 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import service.mhsv;
-import ui.util.UIConfig;
+import ui.util.CauHinhGiaoDien;
 
-public class MHAdminUI extends JFrame {
+public class QuanLyMonHoc extends JFrame {
     private final mhsv mSvc = new mhsv();
     private JTable bangDuLieu;
     private DefaultTableModel moHinhBang;
@@ -35,7 +35,7 @@ public class MHAdminUI extends JFrame {
     private final Deque<EditState> redoStack = new ArrayDeque<>();
     private static final int MAX_UNDO = 10;
 
-    public MHAdminUI() {
+    public QuanLyMonHoc() {
         setTitle("Quản lý môn học");
         setSize(800, 500);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -130,7 +130,7 @@ public class MHAdminUI extends JFrame {
 
         add(khungCuon, BorderLayout.CENTER);
         add(nutCardPanel, BorderLayout.SOUTH);
-        UIConfig.prepareFrame(this);
+        CauHinhGiaoDien.prepareFrame(this);
     }
 
     private void batDauCheDoSua() {

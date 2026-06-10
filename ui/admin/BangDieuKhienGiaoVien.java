@@ -20,16 +20,15 @@ import java.awt.event.MouseListener;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseAdapter;
 import model.giaovien;
-import ui.util.bolocdodai;
-import ui.util.bolocsdt;
+import ui.util.locDoDai;
+import ui.util.locSoDienThoai;
 import service.gvsv;
-import ui.util.timkiem;
-import ui.util.UIConfig;
+import ui.util.timKiem;
 import java.util.List;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
-public class GVAdminUI extends JFrame {
+public class BangDieuKhienGiaoVien extends JPanel {
     private final gvsv dichVu = new gvsv();
     private JTable bangDuLieu;
     private DefaultTableModel moHinhBang;
@@ -51,7 +50,6 @@ public class GVAdminUI extends JFrame {
     private String gvMonBanDau, gvLopBanDau;
     private giaovien gvSuaTam = null;
 
-    // Undo/Redo
     private static class EditState {
         final int gvId;
         final String oldHoTen, oldNgaySinh, oldGioiTinh, oldSDT;
@@ -89,12 +87,9 @@ public class GVAdminUI extends JFrame {
     private JPanel bangOverlay;
     private JLabel lblOverlay;
 
-    public GVAdminUI() {
-        setTitle("Quản lý giáo viên");
-        setSize(1000, 600);
-        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setLocationRelativeTo(null);
-        setResizable(true);
+    public BangDieuKhienGiaoVien() {
+        setLayout(new BorderLayout());
+        setBackground(Color.WHITE);
 
         monListTop = dichVu.getMonList();
         monNames = new HashMap<>();
@@ -112,7 +107,7 @@ public class GVAdminUI extends JFrame {
         dsGoc.addAll(dichVu.getAllGV());
 
         txtSearch = new JTextField(20);
-        ((AbstractDocument) txtSearch.getDocument()).setDocumentFilter(new bolocdodai(50));
+        ((AbstractDocument) txtSearch.getDocument()).setDocumentFilter(new locDoDai(50));
         txtSearch.getDocument().addDocumentListener(new DocumentListener() {
             public void insertUpdate(DocumentEvent e) { apDungLocBang(); }
             public void removeUpdate(DocumentEvent e) { apDungLocBang(); }
@@ -154,14 +149,13 @@ public class GVAdminUI extends JFrame {
             }
         };
         bangDuLieu.getTableHeader().setReorderingAllowed(false);
-        bangDuLieu.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
+        bangDuLieu.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
         bangDuLieu.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         bangDuLieu.setRowSelectionAllowed(true);
         bangDuLieu.setColumnSelectionAllowed(false);
         bangDuLieu.setCellSelectionEnabled(false);
         bangDuLieu.setDefaultEditor(Object.class, null);
         
-        // Custom renderer
         bangDuLieu.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable bangDuLieu, Object giaTri, boolean duocChon, 
@@ -190,7 +184,6 @@ public class GVAdminUI extends JFrame {
         bangDuLieu.getColumnModel().getColumn(7).setPreferredWidth(120);
         bangDuLieu.getColumnModel().getColumn(8).setPreferredWidth(180);
         
-        // Mouse listener
         bangDuLieu.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -214,7 +207,6 @@ public class GVAdminUI extends JFrame {
                     }
                 } else {
                     if (dong >= 0 && e.getButton() == MouseEvent.BUTTON1 && e.getClickCount() == 1) {
-                        // single click - but we use edit mode now
                     } else if (dong < 0) {
                         dongChonSua = -1;
                     }
@@ -222,7 +214,6 @@ public class GVAdminUI extends JFrame {
             }
         });
         
-        // ---- Button definitions ----
         btnThem = new JButton("Thêm");
         btnThem.addActionListener(e -> moFormThemGV(moHinhBang));
 
@@ -251,7 +242,6 @@ public class GVAdminUI extends JFrame {
         lblSelectionCount.setForeground(new Color(180, 80, 0));
         lblSelectionCount.setVisible(false);
 
-        // ---- Edit mode buttons ----
         lblHuongDanSua = new JLabel("Chọn 1 dòng để sửa");
         lblHuongDanSua.setForeground(new Color(180, 80, 0));
         
@@ -274,7 +264,6 @@ public class GVAdminUI extends JFrame {
         btnThoatSua = new JButton("Thoát");
         btnThoatSua.addActionListener(e -> thoatCheDoSua());
         
-        // ---- Card panels for buttons ----
         JPanel nutBanDau = new JPanel();
         nutBanDau.add(btnThem);
         nutBanDau.add(btnSuaChinh);
@@ -323,11 +312,8 @@ public class GVAdminUI extends JFrame {
         });
         
         apDungLocBang();
-        UIConfig.prepareFrame(this);
     }
 
-    // ==================== EDIT MODE ====================
-    
     private void batDauCheDoSua() {
         cheDoSua = true;
         dongChonSua = -1;
@@ -416,7 +402,6 @@ public class GVAdminUI extends JFrame {
 
     private void apDungEditState(int gvId, String hoTen, String ngaySinh, String gioiTinh, String sdt,
                                   Integer maMon, String maLop, String maNamHoc) {
-        // Find the GV in dsGoc
         giaovien gv = dichVu.getGVById(gvId);
         if (gv == null) return;
         
@@ -435,7 +420,6 @@ public class GVAdminUI extends JFrame {
         gvSuaTam = gv;
         gvIdDangSuaGoc = gvId;
         
-        // Update display on table
         for (int d = 0; d < moHinhBang.getRowCount(); d++) {
             if (Integer.parseInt(moHinhBang.getValueAt(d, 0).toString()) == gvId) {
                 monNames.getOrDefault(maMon, String.valueOf(maMon));
@@ -494,12 +478,9 @@ public class GVAdminUI extends JFrame {
         giaovien gv = dichVu.getGVById(gvId);
         if (gv == null) return;
         
-        // Nếu đang sửa 1 GV khác, lưu trạng thái cũ
         if (gvSuaTam != null && gvSuaTam.getGvId() != gvId) {
-            // Reset temporary state - old changes are in undo stack
         }
         
-        // Lưu giá trị ban đầu nếu chưa có
         if (gvSuaTam == null || gvSuaTam.getGvId() != gvId) {
             gvSuaTam = gv;
             gvIdDangSuaGoc = gvId;
@@ -513,10 +494,9 @@ public class GVAdminUI extends JFrame {
             gvLopBanDau = gv.getMaLop() != null ? String.valueOf(gv.getMaLop()) : "";
         }
         
-        // Show edit dialog
         JTextField txtHoTen = new JTextField(gv.getHoTen());
         txtHoTen.setColumns(18);
-        ((AbstractDocument) txtHoTen.getDocument()).setDocumentFilter(new bolocdodai(50));
+        ((AbstractDocument) txtHoTen.getDocument()).setDocumentFilter(new locDoDai(50));
         JLabel lblErrorHoTen = new JLabel("Họ tên chỉ chứa chữ và tối đa 50 ký tự");
         lblErrorHoTen.setForeground(Color.RED);
         lblErrorHoTen.setVisible(false);
@@ -574,7 +554,7 @@ public class GVAdminUI extends JFrame {
 
         JTextField txtSoDienThoai = new JTextField(gv.getSoDienThoai() != null ? gv.getSoDienThoai() : "");
         txtSoDienThoai.setColumns(18);
-        ((AbstractDocument) txtSoDienThoai.getDocument()).setDocumentFilter(new bolocsdt(10));
+        ((AbstractDocument) txtSoDienThoai.getDocument()).setDocumentFilter(new locSoDienThoai(10));
         JLabel lblErrorSDT = new JLabel("SĐT phải đúng 10 chữ số");
         lblErrorSDT.setForeground(Color.RED);
         lblErrorSDT.setVisible(false);
@@ -683,12 +663,10 @@ public class GVAdminUI extends JFrame {
             String maLop = maLopName.equals("Không chủ nhiệm") ? null : lopList.get(cbLop.getSelectedIndex())[0];
             String maNamHoc = cbNamHoc.getSelectedItem().toString();
             
-            // Lưu old values trước khi thay đổi
             String[] oldData = {gvHoTenBanDau, gvNgaySinhBanDau, gvGioiTinhBanDau, gvSDTBanDau,
                 gvMonBanDau, gvLopBanDau.isEmpty() ? null : gvLopBanDau, ""};
             String[] newData = {hoTen, ngaySinh, gioiTinh, soDT, maMon, maLop == null ? "" : maLop, maNamHoc};
             
-            // Cập nhật tạm thời
             gv.setHoTen(hoTen);
             gv.setNgaySinh(LocalDate.of(year, month, day));
             gv.setGioiTinh(gioiTinh);
@@ -699,7 +677,6 @@ public class GVAdminUI extends JFrame {
             
             gvSuaTam = gv;
             
-            // Cập nhật hiển thị trên bảng
             String monName = monNames.getOrDefault(Integer.parseInt(maMon), maMon);
             String lopName = maLop == null ? "" : lopNames.getOrDefault(maLop, maLop);
             for (int rowIdx = 0; rowIdx < moHinhBang.getRowCount(); rowIdx++) {
@@ -715,7 +692,6 @@ public class GVAdminUI extends JFrame {
             }
             bangDuLieu.repaint();
             
-            // Push undo
             pushUndo(gvId, oldData, newData);
             btnLuu.setEnabled(true);
             capNhatTrangThaiSua();
@@ -723,8 +699,6 @@ public class GVAdminUI extends JFrame {
         }
     }
 
-    // ==================== EXISTING METHODS ====================
-    
     private void xuLyNutXoa() {
         if (!cheDoXoa) {
             cheDoXoa = true;
@@ -769,12 +743,12 @@ public class GVAdminUI extends JFrame {
 
         List<giaovien> dsLoc = new ArrayList<>();
         boolean batLocTuKhoa = !tim.isEmpty();
-        boolean duKyTu = timkiem.boDau(tim).length() >= 2;
+        boolean duKyTu = timKiem.boDau(tim).length() >= 2;
         for (giaovien gv : dsGoc) {
             if (batLocTuKhoa) {
                 if (!duKyTu) continue;
-                if (!timkiem.khopSearch(gv.getHoTen(), tim) && !timkiem.khopSearch(gv.getMaGV() != null ? gv.getMaGV() : "", tim)
-                        && !timkiem.khopSearch(gv.getEmail() != null ? gv.getEmail() : "", tim)) continue;
+                if (!timKiem.khopSearch(gv.getHoTen(), tim) && !timKiem.khopSearch(gv.getMaGV() != null ? gv.getMaGV() : "", tim)
+                        && !timKiem.khopSearch(gv.getEmail() != null ? gv.getEmail() : "", tim)) continue;
             }
             if (locMon != null && !"Tất cả".equals(locMon)) {
                 String tenMonGV = monNames.getOrDefault(gv.getMaMon(), "");
@@ -863,12 +837,10 @@ public class GVAdminUI extends JFrame {
         dsGoc.addAll(dichVu.getAllGV());
     }
 
-    // ==================== FORM ADD/EDIT (kept original) ====================
-    
     private void moFormThemGV(DefaultTableModel moHinhBang) {
         JTextField txtHoTen = new JTextField();
         txtHoTen.setColumns(18);
-        ((AbstractDocument) txtHoTen.getDocument()).setDocumentFilter(new bolocdodai(50));
+        ((AbstractDocument) txtHoTen.getDocument()).setDocumentFilter(new locDoDai(50));
         JLabel lblErrorHoTen = new JLabel("Họ tên chỉ chứa chữ và tối đa 50 ký tự");
         lblErrorHoTen.setForeground(Color.RED);
         lblErrorHoTen.setVisible(false);
@@ -923,7 +895,7 @@ public class GVAdminUI extends JFrame {
 
         JTextField txtSoDienThoai = new JTextField(10);
         txtSoDienThoai.setColumns(18);
-        ((AbstractDocument) txtSoDienThoai.getDocument()).setDocumentFilter(new bolocsdt(10));
+        ((AbstractDocument) txtSoDienThoai.getDocument()).setDocumentFilter(new locSoDienThoai(10));
         JLabel lblErrorSDT = new JLabel("SĐT phải đúng 10 chữ số");
         lblErrorSDT.setForeground(Color.RED);
         lblErrorSDT.setVisible(false);

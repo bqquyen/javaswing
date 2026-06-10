@@ -18,9 +18,9 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import model.hocsinh;
 import service.hssv;
-import ui.util.bolocdodai;
-import ui.util.timkiem;
-import ui.util.UIConfig;
+import ui.util.locDoDai;
+import ui.util.timKiem;
+import ui.util.CauHinhGiaoDien;
 
 public class HSTheoLopUI extends JFrame {
     private final hssv dichVu = new hssv();
@@ -32,10 +32,11 @@ public class HSTheoLopUI extends JFrame {
     private JTable bangDuLieu;
     private DefaultTableModel moHinhBang;
     private int dongDangChonSua = -1;
+    private boolean cheDoSua = false;
     private boolean cheDoXoa = false;
     private final Set<Integer> dongChonXoa = new HashSet<>();
     private JLabel lblHuongDan;
-    private JButton btnSua, btnXoa, btnThoat, btnBoChonTatCa, btnThem;
+    private JButton btnSuaChinh, btnSua, btnXoa, btnThoat, btnBoChonTatCa, btnThem, btnThoatSua;
     private final List<hocsinh> dsGoc = new ArrayList<>();
     private JTextField txtTimTen;
     private JComboBox<String> cbGioiTinh, cbSapXep;
@@ -43,6 +44,7 @@ public class HSTheoLopUI extends JFrame {
     private JScrollPane khungCuonBang;
     private JPanel bangOverlay;
     private JLabel lblOverlay;
+    private JPanel nutBanDauPanel, nutSuaPanel, nutCardPanel;
     private static final DateTimeFormatter FMT_NGAY = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     public HSTheoLopUI(int maLop, String tenLop, String maNamHoc) {
@@ -70,6 +72,7 @@ public class HSTheoLopUI extends JFrame {
         taiDuLieuGoc();
 
         bangDuLieu = new JTable(moHinhBang);
+        bangDuLieu.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
         bangDuLieu.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         bangDuLieu.setDefaultEditor(Object.class, null);
         bangDuLieu.getColumnModel().getColumn(0).setPreferredWidth(45);
@@ -85,9 +88,9 @@ public class HSTheoLopUI extends JFrame {
                 if (cheDoXoa && dongChonXoa.contains(row)) {
                     c.setBackground(new Color(255, 255, 0));
                     c.setForeground(Color.BLACK);
-                } else if (!cheDoXoa && row == dongDangChonSua) {
-                    c.setBackground(new Color(52, 152, 219));
-                    c.setForeground(Color.WHITE);
+                } else if (cheDoSua && row == dongDangChonSua) {
+                    c.setBackground(new Color(144, 238, 144));
+                    c.setForeground(Color.BLACK);
                 } else {
                     c.setBackground(Color.WHITE);
                     c.setForeground(Color.BLACK);
@@ -100,28 +103,34 @@ public class HSTheoLopUI extends JFrame {
             @Override
             public void mouseClicked(MouseEvent e) {
                 int dong = bangDuLieu.rowAtPoint(e.getPoint());
-                if (!cheDoXoa) {
+                if (cheDoXoa) {
                     if (dong >= 0) {
-                        dongDangChonSua = dong;
-                        btnSua.setEnabled(true);
-                        bangDuLieu.repaint();
-                    } else {
-                        dongDangChonSua = -1;
-                        btnSua.setEnabled(false);
+                        if (dongChonXoa.contains(dong)) dongChonXoa.remove(dong);
+                        else dongChonXoa.add(dong);
+                        capNhatTrangThaiXoa();
                         bangDuLieu.repaint();
                     }
-                } else if (dong >= 0) {
-                    if (dongChonXoa.contains(dong)) dongChonXoa.remove(dong);
-                    else dongChonXoa.add(dong);
-                    capNhatTrangThaiXoa();
-                    bangDuLieu.repaint();
+                } else if (cheDoSua) {
+                    if (dong >= 0) {
+                        if (dongDangChonSua == dong) {
+                            dongDangChonSua = -1;
+                        } else {
+                            dongDangChonSua = dong;
+                        }
+                        capNhatTrangThaiSua();
+                        bangDuLieu.repaint();
+                    }
+                } else {
+                    if (dong < 0) {
+                        dongDangChonSua = -1;
+                    }
                 }
             }
         });
 
         JPanel bangLoc = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
         txtTimTen = new JTextField(12);
-        ((AbstractDocument) txtTimTen.getDocument()).setDocumentFilter(new bolocdodai(50));
+        ((AbstractDocument) txtTimTen.getDocument()).setDocumentFilter(new locDoDai(50));
         cbGioiTinh = new JComboBox<>(new String[]{"Tất cả", "Nam", "Nữ"});
         cbNgay = new JComboBox<>();
         cbThang = new JComboBox<>();
@@ -164,12 +173,17 @@ public class HSTheoLopUI extends JFrame {
         btnThem = new JButton("Thêm");
         btnThem.addActionListener(e -> themHS());
 
+        btnSuaChinh = new JButton("Sửa");
+        btnSuaChinh.addActionListener(e -> batDauCheDoSua());
+
         btnSua = new JButton("Sửa");
         btnSua.setEnabled(false);
         btnSua.addActionListener(e -> {
-            if (!cheDoXoa && dongDangChonSua >= 0) suaHS(dongDangChonSua);
-            else if (!cheDoXoa) JOptionPane.showMessageDialog(this, "Bấm vào một dòng để chọn học sinh cần sửa.");
+            if (dongDangChonSua >= 0) suaHS(dongDangChonSua);
         });
+
+        btnThoatSua = new JButton("Thoát");
+        btnThoatSua.addActionListener(e -> thoatCheDoSua());
 
         btnXoa = new JButton("Xóa");
         btnXoa.addActionListener(e -> xuLyNutXoa());
@@ -190,14 +204,26 @@ public class HSTheoLopUI extends JFrame {
         lblHuongDan.setForeground(new Color(180, 80, 0));
         lblHuongDan.setVisible(false);
 
-        JPanel bangNut = new JPanel();
-        bangNut.add(btnQuayLai);
-        bangNut.add(btnThem);
-        bangNut.add(btnSua);
-        bangNut.add(btnXoa);
-        bangNut.add(btnBoChonTatCa);
-        bangNut.add(btnThoat);
-        bangNut.add(lblHuongDan);
+        // Button panels with CardLayout (like admin teacher edit)
+        JPanel nutBanDau = new JPanel();
+        nutBanDau.add(btnQuayLai);
+        nutBanDau.add(btnThem);
+        nutBanDau.add(btnSuaChinh);
+        nutBanDau.add(btnXoa);
+        nutBanDau.add(btnBoChonTatCa);
+        nutBanDau.add(btnThoat);
+        nutBanDau.add(lblHuongDan);
+        this.nutBanDauPanel = nutBanDau;
+
+        JPanel nutSua = new JPanel();
+        nutSua.add(btnSua);
+        nutSua.add(btnThoatSua);
+        nutSua.setVisible(false);
+        this.nutSuaPanel = nutSua;
+
+        nutCardPanel = new JPanel(new CardLayout());
+        nutCardPanel.add(nutBanDau, "banDau");
+        nutCardPanel.add(nutSua, "sua");
 
         lblOverlay = new JLabel("Không tìm thấy dữ liệu", SwingConstants.CENTER);
         lblOverlay.setFont(new Font("Arial", Font.ITALIC, 18));
@@ -209,13 +235,34 @@ public class HSTheoLopUI extends JFrame {
 
         add(bangLoc, BorderLayout.NORTH);
         add(khungCuonBang, BorderLayout.CENTER);
-        add(bangNut, BorderLayout.SOUTH);
+        add(nutCardPanel, BorderLayout.SOUTH);
         apDungLoc();
-        UIConfig.prepareFrame(this);
+        CauHinhGiaoDien.prepareFrame(this);
+    }
+
+    private void batDauCheDoSua() {
+        cheDoSua = true;
+        dongDangChonSua = -1;
+        CardLayout cl = (CardLayout) nutCardPanel.getLayout();
+        cl.show(nutCardPanel, "sua");
+        capNhatTrangThaiSua();
+        bangDuLieu.repaint();
+    }
+
+    private void thoatCheDoSua() {
+        cheDoSua = false;
+        dongDangChonSua = -1;
+        CardLayout cl = (CardLayout) nutCardPanel.getLayout();
+        cl.show(nutCardPanel, "banDau");
+        bangDuLieu.repaint();
+    }
+
+    private void capNhatTrangThaiSua() {
+        btnSua.setEnabled(dongDangChonSua >= 0 && !cheDoXoa);
     }
 
     private void capNhatOverlayTimKiem(String tim) {
-        if (!tim.isEmpty() && timkiem.boDau(tim).length() < 2) {
+        if (!tim.isEmpty() && timKiem.boDau(tim).length() < 2) {
             lblOverlay.setText("Nhập ít nhất 2 ký tự để tìm kiếm");
             khungCuonBang.setViewportView(bangOverlay);
             return;
@@ -225,6 +272,7 @@ public class HSTheoLopUI extends JFrame {
             khungCuonBang.setViewportView(bangOverlay);
         } else {
             khungCuonBang.setViewportView(bangDuLieu);
+            SwingUtilities.invokeLater(() -> CauHinhGiaoDien.autoFitTableColumns(bangDuLieu));
         }
     }
 
@@ -248,8 +296,8 @@ public class HSTheoLopUI extends JFrame {
 
     private void apDungLoc() {
         if (cheDoXoa) thoatCheDoXoa();
+        if (cheDoSua) thoatCheDoSua();
         dongDangChonSua = -1;
-        btnSua.setEnabled(false);
         moHinhBang.setRowCount(0);
 
         String tim = txtTimTen.getText().trim();
@@ -261,11 +309,11 @@ public class HSTheoLopUI extends JFrame {
 
         List<hocsinh> loc = new ArrayList<>();
         boolean batLocTuKhoa = !tim.isEmpty();
-        boolean duKyTu = timkiem.boDau(tim).length() >= 2;
+        boolean duKyTu = timKiem.boDau(tim).length() >= 2;
         for (hocsinh hs : dsGoc) {
             if (batLocTuKhoa) {
                 if (!duKyTu) continue;
-                if (!timkiem.khopSearch(hs.getHoTen(), tim) && !timkiem.khopSearch(hs.getMaHS(), tim)) continue;
+                if (!timKiem.khopSearch(hs.getHoTen(), tim) && !timKiem.khopSearch(hs.getMaHS(), tim)) continue;
             }
             if (!"Tất cả".equals(gt) && !gt.equals(hs.getGioiTinh())) continue;
             if (ngay != null && hs.getNgaySinh().getDayOfMonth() != ngay) continue;
@@ -292,11 +340,12 @@ public class HSTheoLopUI extends JFrame {
 
     private void xuLyNutXoa() {
         if (!cheDoXoa) {
+            if (cheDoSua) thoatCheDoSua();
             cheDoXoa = true;
             dongChonXoa.clear();
             dongDangChonSua = -1;
             btnThem.setEnabled(false);
-            btnSua.setEnabled(false);
+            btnSuaChinh.setEnabled(false);
             btnThoat.setVisible(true);
             btnBoChonTatCa.setVisible(true);
             lblHuongDan.setVisible(true);
@@ -327,7 +376,7 @@ public class HSTheoLopUI extends JFrame {
         dongChonXoa.clear();
         dongDangChonSua = -1;
         btnThem.setEnabled(true);
-        btnSua.setEnabled(false);
+        btnSuaChinh.setEnabled(true);
         btnXoa.setText("Xóa");
         btnXoa.setEnabled(true);
         btnThoat.setVisible(false);
@@ -399,7 +448,7 @@ public class HSTheoLopUI extends JFrame {
 
     private void themHS() {
         JTextField txtMaHS = new JTextField();
-        ((AbstractDocument) txtMaHS.getDocument()).setDocumentFilter(new bolocdodai(20));
+        ((AbstractDocument) txtMaHS.getDocument()).setDocumentFilter(new locDoDai(20));
         JLabel lblLoiMaHS = new JLabel("Mã HS: VS + 6 chữ số (vd: VS052011)");
         lblLoiMaHS.setForeground(Color.RED);
         lblLoiMaHS.setVisible(false);
@@ -418,7 +467,7 @@ public class HSTheoLopUI extends JFrame {
         maHSWrapper.add(txtMaHS, BorderLayout.NORTH);
         maHSWrapper.add(lblLoiMaHS, BorderLayout.SOUTH);
         JTextField txtHoTen = new JTextField();
-        ((AbstractDocument) txtHoTen.getDocument()).setDocumentFilter(new bolocdodai(50));
+        ((AbstractDocument) txtHoTen.getDocument()).setDocumentFilter(new locDoDai(50));
         JPanel datePanel = taoPanelNgaySinh(null);
         JComboBox<String> cbGioiTinh = new JComboBox<>(new String[]{"Nam", "Nữ"});
         JLabel lblEmailAuto = new JLabel("Email tự sinh; học sinh được gán vào lớp " + tenLop);
@@ -437,27 +486,120 @@ public class HSTheoLopUI extends JFrame {
         }
     }
 
+    @SuppressWarnings("unchecked")
     private void suaHS(int dong) {
         String maHS = moHinhBang.getValueAt(dong, 1).toString();
         hocsinh hs = dichVu.getHSByMa(maHS);
         if (hs == null) return;
+
+        // Họ tên
         JTextField txtHoTen = new JTextField(hs.getHoTen());
-        ((AbstractDocument) txtHoTen.getDocument()).setDocumentFilter(new bolocdodai(50));
-        JPanel datePanel = taoPanelNgaySinh(hs.getNgaySinh());
+        txtHoTen.setColumns(18);
+        ((AbstractDocument) txtHoTen.getDocument()).setDocumentFilter(new locDoDai(50));
+        JLabel lblErrorHoTen = new JLabel("Họ tên chỉ chứa chữ và tối đa 50 ký tự");
+        lblErrorHoTen.setForeground(Color.RED);
+        lblErrorHoTen.setVisible(false);
+        txtHoTen.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            private void validate() {
+                String loi = dichVu.getHoTenError(txtHoTen.getText().trim());
+                lblErrorHoTen.setVisible(loi != null);
+            }
+            public void insertUpdate(javax.swing.event.DocumentEvent e) { validate(); }
+            public void removeUpdate(javax.swing.event.DocumentEvent e) { validate(); }
+            public void changedUpdate(javax.swing.event.DocumentEvent e) { validate(); }
+        });
+        JPanel hoTenWrapper = new JPanel(new BorderLayout());
+        hoTenWrapper.add(txtHoTen, BorderLayout.NORTH);
+        hoTenWrapper.add(lblErrorHoTen, BorderLayout.SOUTH);
+
+        // Ngày sinh
+        LocalDate ns = hs.getNgaySinh();
+        int d = ns.getDayOfMonth(), m = ns.getMonthValue(), y = ns.getYear();
+        JComboBox<Integer> cbDay = new JComboBox<>();
+        JComboBox<Integer> cbMonth = new JComboBox<>(java.util.stream.IntStream.rangeClosed(1,12).boxed().toArray(Integer[]::new));
+        JComboBox<Integer> cbYear = new JComboBox<>(java.util.stream.IntStream.rangeClosed(2005,2015).boxed().toArray(Integer[]::new));
+        JPanel datePanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        datePanel.add(new JLabel("Ngày:")); datePanel.add(cbDay);
+        datePanel.add(new JLabel("Tháng:")); datePanel.add(cbMonth);
+        datePanel.add(new JLabel("Năm:")); datePanel.add(cbYear);
+        java.awt.event.ActionListener updateDays = e -> {
+            Integer month = (Integer) cbMonth.getSelectedItem();
+            Integer year = (Integer) cbYear.getSelectedItem();
+            if (month == null || year == null) return;
+            Integer selectedDay = (Integer) cbDay.getSelectedItem();
+            int daysInMonth;
+            switch (month) {
+                case 2: daysInMonth = (year % 400 == 0 || (year % 4 == 0 && year % 100 != 0)) ? 29 : 28; break;
+                case 4: case 6: case 9: case 11: daysInMonth = 30; break;
+                default: daysInMonth = 31;
+            }
+            cbDay.removeAllItems();
+            for (int i = 1; i <= daysInMonth; i++) cbDay.addItem(i);
+            if (selectedDay != null && selectedDay <= daysInMonth) cbDay.setSelectedItem(selectedDay);
+            else cbDay.setSelectedItem(daysInMonth);
+        };
+        cbMonth.addActionListener(updateDays);
+        cbYear.addActionListener(updateDays);
+        cbMonth.setSelectedItem(m);
+        cbYear.setSelectedItem(y);
+        updateDays.actionPerformed(null);
+        cbDay.setSelectedItem(d);
+
+        // Giới tính
         JComboBox<String> cbGioiTinh = new JComboBox<>(new String[]{"Nam", "Nữ"});
         cbGioiTinh.setSelectedItem(hs.getGioiTinh());
+        cbGioiTinh.setPreferredSize(new Dimension(220, 28));
+
+        // Mã HS và Email (read-only)
+        JLabel lblMaHS = new JLabel(maHS);
+        JLabel lblEmail = new JLabel(hs.getEmail() != null ? hs.getEmail() : "");
+
         Object[] noiDung = {
-            "Mã HS:", new JLabel(maHS), "Họ tên:", txtHoTen, datePanel,
-            "Giới tính:", cbGioiTinh, "Email:", new JLabel(hs.getEmail() != null ? hs.getEmail() : "")
+            "Họ tên:", hoTenWrapper, datePanel,
+            "Giới tính:", cbGioiTinh,
+            "Mã HS:", lblMaHS,
+            "Email:", lblEmail
         };
-        if (JOptionPane.showConfirmDialog(this, noiDung, "Sửa học sinh", JOptionPane.OK_CANCEL_OPTION) != JOptionPane.OK_OPTION) return;
-        hssv.HSResult ketQua = dichVu.updateHS(maHS, txtHoTen.getText().trim(), layNgaySinhTuPanel(datePanel), (String) cbGioiTinh.getSelectedItem());
-        if (ketQua.success) {
-            JOptionPane.showMessageDialog(this, "Sửa thành công!");
-            taiDuLieuGoc();
-            apDungLoc();
-        } else {
-            JOptionPane.showMessageDialog(this, ketQua.message, "Lỗi", JOptionPane.ERROR_MESSAGE);
+
+        while (true) {
+            JOptionPane pane = new JOptionPane(noiDung, JOptionPane.PLAIN_MESSAGE, JOptionPane.OK_CANCEL_OPTION);
+            JDialog dialog = pane.createDialog(this, "Sửa học sinh");
+            dialog.setResizable(false);
+            dialog.setSize(450, 350);
+            dialog.setLocationRelativeTo(this);
+            dialog.getRootPane().setDefaultButton(null);
+            dialog.setVisible(true);
+
+            Object val = pane.getValue();
+            int luaChon = (val instanceof Integer) ? (Integer) val : JOptionPane.CLOSED_OPTION;
+            if (luaChon != JOptionPane.OK_OPTION) break;
+
+            String hoTen = txtHoTen.getText().trim();
+            Integer day = (Integer) cbDay.getSelectedItem();
+            Integer month = (Integer) cbMonth.getSelectedItem();
+            Integer year = (Integer) cbYear.getSelectedItem();
+
+            if (dichVu.getHoTenError(hoTen) != null) {
+                JOptionPane.showMessageDialog(dialog, "Họ tên không hợp lệ!", "Lỗi", JOptionPane.ERROR_MESSAGE);
+                continue;
+            }
+            if (day == null || month == null || year == null) {
+                JOptionPane.showMessageDialog(dialog, "Vui lòng chọn đầy đủ ngày sinh!", "Lỗi", JOptionPane.ERROR_MESSAGE);
+                continue;
+            }
+
+            LocalDate ngaySinh = LocalDate.of(year, month, day);
+            String gioiTinh = cbGioiTinh.getSelectedItem().toString();
+
+            hssv.HSResult ketQua = dichVu.updateHS(maHS, hoTen, ngaySinh, gioiTinh);
+            if (ketQua.success) {
+                JOptionPane.showMessageDialog(this, "Sửa thành công!");
+                taiDuLieuGoc();
+                apDungLoc();
+            } else {
+                JOptionPane.showMessageDialog(this, ketQua.message, "Lỗi", JOptionPane.ERROR_MESSAGE);
+            }
+            break;
         }
     }
 }

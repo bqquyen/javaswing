@@ -5,7 +5,7 @@ import java.awt.*;
 import java.awt.event.*;
 import dao.tkdao;
 import model.taikhoan;
-import ui.admin.AdminUI;
+import ui.admin.TrangChuAdmin;
 import ui.gv.GiaoVienUI;
 import ui.hs.HocSinhUI;
 
@@ -248,7 +248,7 @@ public class loginui extends JFrame {
                         new GiaoVienUI(tk.getMaGV()).setVisible(true);
                         break;
                     case "ADMIN":
-                        new AdminUI().setVisible(true);
+                        new TrangChuAdmin().setVisible(true);
                         break;
                     default:
                         JOptionPane.showMessageDialog(loginui.this,

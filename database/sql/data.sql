@@ -1,5 +1,5 @@
-INSERT INTO Truong (TenTruong) VALUES (N'THCS Huu Hoa');
-INSERT INTO Khoi (TenKhoi) VALUES (N'Khoi 6');
+INSERT INTO Truong (TenTruong) VALUES (N'Trường Trung học Vinschool');
+INSERT INTO Khoi (TenKhoi) VALUES (N'Khối 6'), (N'Khối 7'), (N'Khối 8'), (N'Khối 9');
 INSERT INTO Lop (TenLop, MaKhoi, MaTruong) VALUES (N'6A9', 1, 1);
 INSERT INTO HocKy (TenHK) VALUES (N'Học kỳ 1'), (N'Học kỳ 2');
 INSERT INTO NamHoc VALUES ('2024-2025'), ('2025-2026');
@@ -39,35 +39,38 @@ INSERT INTO GiaoVien(HoTen, NgaySinh, GioiTinh, SoDienThoai, MaMon) VALUES
 (N'Hoàng Lan Phương', '1982-11-11', N'Nữ', '0978780287', 13);
 
 INSERT INTO HocSinh(MaHS, HoTen, NgaySinh, GioiTinh) VALUES
-('VS052011', N'Bùi Hoàng Minh', '2012-01-15', N'Nam'),
-('VS060703', N'Bùi Nhật Linh', '2012-02-20', N'Nữ'),
-('VS036530', N'Bùi Phương Bảo Ngọc', '2012-03-10', N'Nữ'),
-('VS060794', N'Dương Thanh Phong', '2012-04-05', N'Nam'),
-('VS099080', N'Dương Thế Vinh', '2012-05-12', N'Nam'),
-('VS061383', N'Khổng Tuấn Hưng', '2012-06-18', N'Nam'),
-('VS127407', N'Lê Danh Hiển', '2012-07-25', N'Nam'),
-('VS098933', N'Lê Minh Phong', '2012-08-30', N'Nam'),
-('VS097734', N'Lưu Nguyễn Chi An', '2012-09-14', N'Nữ'),
-('VS053506', N'Mai Đỗ Tiến Thành', '2012-10-22', N'Nam'),
-('VS063775', N'Nghiêm Bảo Linh Nhi', '2012-11-05', N'Nữ'),
-('VS051023', N'Nguyễn Duy Nghĩa', '2012-12-11', N'Nam'),
-('VS105021', N'Nguyễn Gia Huy', '2012-01-19', N'Nam'),
-('VS051170', N'Nguyễn Hoàng Thảo Nguyên', '2012-02-27', N'Nữ'),
-('VS085762', N'Nguyễn Hương Trà', '2012-03-16', N'Nữ'),
-('VS117078', N'Nguyễn Khánh An', '2012-04-23', N'Nữ'),
-('VS051745', N'Nguyễn Khánh Linh', '2012-05-07', N'Nữ'),
-('VS030171', N'Nguyễn Khôi Nguyên', '2012-06-15', N'Nam'),
-('VS081913', N'Nguyễn Linh Đan', '2012-07-28', N'Nữ'),
-('VS050714', N'Nguyễn Lê Thùy Anh', '2012-08-09', N'Nữ'),
-('VS123999', N'Nguyễn Minh Thiên', '2012-09-21', N'Nam'),
-('VS075693', N'Nguyễn Ngọc Như', '2012-10-13', N'Nữ'),
-('VS065483', N'Nguyễn Nhật Minh', '2012-11-29', N'Nam'),
-('VS060978', N'Nguyễn Quốc Thành', '2012-12-06', N'Nam'),
-('VS066382', N'Nguyễn Thùy An', '2012-01-25', N'Nữ'),
-('VS057359', N'Nguyễn Xuân Hoàng Tùng', '2012-02-14', N'Nam'),
-('VS125113', N'Trần Tùng Anh', '2012-03-30', N'Nam'),
-('VS053769', N'Võ Lê Nhật Minh', '2012-04-19', N'Nam'),
-('VS052978', N'Đào Phương Uyên', '2012-05-27', N'Nữ');
+('VS052011', N'Bùi Hoàng Minh', '2014-01-15', N'Nam'),
+('VS060703', N'Bùi Nhật Linh', '2014-02-20', N'Nữ'),
+('VS036530', N'Bùi Phương Bảo Ngọc', '2014-03-10', N'Nữ'),
+('VS060794', N'Dương Thanh Phong', '2014-04-05', N'Nam'),
+('VS099080', N'Dương Thế Vinh', '2014-05-12', N'Nam'),
+('VS061383', N'Khổng Tuấn Hưng', '2014-06-18', N'Nam'),
+('VS127407', N'Lê Danh Hiển', '2014-07-25', N'Nam'),
+('VS098933', N'Lê Minh Phong', '2014-08-30', N'Nam'),
+('VS097734', N'Lưu Nguyễn Chi An', '2014-09-14', N'Nữ'),
+('VS053506', N'Mai Đỗ Tiến Thành', '2014-10-22', N'Nam'),
+('VS063775', N'Nghiêm Bảo Linh Nhi', '2014-11-05', N'Nữ'),
+('VS051023', N'Nguyễn Duy Nghĩa', '2014-12-11', N'Nam'),
+('VS105021', N'Nguyễn Gia Huy', '2014-01-19', N'Nam'),
+('VS051170', N'Nguyễn Hoàng Thảo Nguyên', '2014-02-27', N'Nữ'),
+('VS085762', N'Nguyễn Hương Trà', '2014-03-16', N'Nữ'),
+('VS117078', N'Nguyễn Khánh An', '2014-04-23', N'Nữ'),
+('VS051745', N'Nguyễn Khánh Linh', '2014-05-07', N'Nữ'),
+('VS030171', N'Nguyễn Khôi Nguyên', '2014-06-15', N'Nam'),
+('VS081913', N'Nguyễn Linh Đan', '2014-07-28', N'Nữ'),
+('VS050714', N'Nguyễn Lê Thùy Anh', '2014-08-09', N'Nữ'),
+('VS123999', N'Nguyễn Minh Thiên', '2014-09-21', N'Nam'),
+('VS075693', N'Nguyễn Ngọc Như', '2014-10-13', N'Nữ'),
+('VS065483', N'Nguyễn Nhật Minh', '2014-11-29', N'Nam'),
+('VS060978', N'Nguyễn Quốc Thành', '2014-12-06', N'Nam'),
+('VS066382', N'Nguyễn Thùy An', '2014-01-25', N'Nữ'),
+('VS057359', N'Nguyễn Xuân Hoàng Tùng', '2014-02-14', N'Nam'),
+('VS125113', N'Trần Tùng Anh', '2014-03-30', N'Nam'),
+('VS053769', N'Võ Lê Nhật Minh', '2014-04-19', N'Nam'),
+('VS052978', N'Đào Phương Uyên', '2014-05-27', N'Nữ');
+
+-- LopNamHoc: gắn lớp 6A9 vào năm học 2025-2026
+INSERT INTO LopNamHoc (MaLop, MaNamHoc) VALUES (1, '2025-2026');
 
 -- Phân công giáo viên cho lớp 6A9 năm học 2024-2025
 DECLARE @GV1 INT = 1;
@@ -94,11 +97,6 @@ INSERT INTO PhanCong (MaGV, MaLop, MaMon, MaNamHoc, VaiTro) VALUES
 (@GV1, 1, 2, '2025-2026', 'BoMon'),     -- GV1 dạy CLISE
 (@GV2, 1, 3, '2025-2026', 'BoMon'),       -- GV2 dạy Ngữ văn
 (@GV3, 1, 4, '2025-2026', 'BoMon'),       -- GV3 dạy ESL
-(@GV4, 1, 4, '2025-2026', 'BoMon'),       -- GV4 dạy ESL
-(@GV5, 1, 4, '2025-2026', 'BoMon'),       -- GV5 dạy ESL
-(@GV6, 1, 4, '2025-2026', 'BoMon'),       -- GV6 dạy ESL
-(@GV7, 1, 4, '2025-2026', 'BoMon'),       -- GV7 dạy ESL
-(@GV8, 1, 5, '2025-2026', 'BoMon'),       -- GV8 dạy Khoa học
 (@GV9, 1, 6, '2025-2026', 'BoMon'),       -- GV9 dạy Tin học
 (@GV10, 1, 7, '2025-2026', 'BoMon'),      -- GV10 dạy Âm nhạc
 (@GV11, 1, 8, '2025-2026', 'BoMon'),      -- GV11 dạy Mỹ thuật
@@ -154,31 +152,53 @@ VALUES (
     NULL
 );
 
--- tk giao vien (auto)
-DECLARE @saltGV VARBINARY(32) = CRYPT_GEN_RANDOM(32);
+-- tk giao vien (auto - mỗi GV salt riêng)
 DECLARE @passwordGV NVARCHAR(50) = 'gv123';
+DECLARE @saltGV VARBINARY(32);
+DECLARE GVCursor CURSOR FOR SELECT GV_ID, Email FROM GiaoVien;
+DECLARE @gvId INT;
+DECLARE @gvEmail NVARCHAR(100);
+OPEN GVCursor;
+FETCH NEXT FROM GVCursor INTO @gvId, @gvEmail;
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    SET @saltGV = CRYPT_GEN_RANDOM(32);
+    INSERT INTO TaiKhoan (Email, PasswordHash, Salt, Role, MaGV)
+    VALUES (
+        @gvEmail,
+        HASHBYTES('SHA2_256', CONCAT(@saltGV, CAST(@passwordGV AS VARBINARY(50)))),
+        @saltGV,
+        'GiaoVien',
+        @gvId
+    );
+    FETCH NEXT FROM GVCursor INTO @gvId, @gvEmail;
+END
+CLOSE GVCursor;
+DEALLOCATE GVCursor;
 
-INSERT INTO TaiKhoan (Email, PasswordHash, Salt, Role, MaGV)
-SELECT
-    Email,
-    HASHBYTES('SHA2_256', CONCAT(@saltGV, CAST(@passwordGV AS VARBINARY(50)))),
-    @saltGV,
-    'GiaoVien',
-    GV_ID
-FROM GiaoVien;
-
--- tk hoc sinh (auto)
-DECLARE @saltHS VARBINARY(32) = CRYPT_GEN_RANDOM(32);
+-- tk hoc sinh (auto - mỗi HS salt riêng)
 DECLARE @passwordHS NVARCHAR(50) = 'hs123';
-
-INSERT INTO TaiKhoan (Email, PasswordHash, Salt, Role, MaHS)
-SELECT
-    Email,
-    HASHBYTES('SHA2_256', CONCAT(@saltHS, CAST(@passwordHS AS VARBINARY(50)))),
-    @saltHS,
-    'HocSinh',
-    MaHS
-FROM HocSinh;
+DECLARE @saltHS VARBINARY(32);
+DECLARE HSCursor CURSOR FOR SELECT MaHS, Email FROM HocSinh;
+DECLARE @hsMa NVARCHAR(20);
+DECLARE @hsEmail NVARCHAR(100);
+OPEN HSCursor;
+FETCH NEXT FROM HSCursor INTO @hsMa, @hsEmail;
+WHILE @@FETCH_STATUS = 0
+BEGIN
+    SET @saltHS = CRYPT_GEN_RANDOM(32);
+    INSERT INTO TaiKhoan (Email, PasswordHash, Salt, Role, MaHS)
+    VALUES (
+        @hsEmail,
+        HASHBYTES('SHA2_256', CONCAT(@saltHS, CAST(@passwordHS AS VARBINARY(50)))),
+        @saltHS,
+        'HocSinh',
+        @hsMa
+    );
+    FETCH NEXT FROM HSCursor INTO @hsMa, @hsEmail;
+END
+CLOSE HSCursor;
+DEALLOCATE HSCursor;
 
 -- unique index
 IF NOT EXISTS (
@@ -200,9 +220,11 @@ ON TaiKhoan(MaHS)
 WHERE MaHS IS NOT NULL;
 
 DECLARE @hs NVARCHAR(20);
-DECLARE hs_cursor CURSOR FOR SELECT MaHS FROM HocSinh;
+DECLARE @lop INT;
+DECLARE @namHocDiem NVARCHAR(10);
+DECLARE hs_cursor CURSOR FOR SELECT hsl.MaHS, hsl.MaLop, hsl.MaNamHoc FROM HocSinh_Lop hsl;
 OPEN hs_cursor;
-FETCH NEXT FROM hs_cursor INTO @hs;
+FETCH NEXT FROM hs_cursor INTO @hs, @lop, @namHocDiem;
 WHILE @@FETCH_STATUS = 0
 BEGIN
     DECLARE @mon INT = 1;
@@ -221,16 +243,16 @@ BEGIN
             DECLARE @i INT = 1;
             WHILE @i <= @soTX
             BEGIN
-                INSERT INTO Diem (MaHS, MaMon, MaHK, Loai, Diem)
-                VALUES (@hs, @mon, @hk, 'TX', ROUND(5 + RAND(CHECKSUM(NEWID())) * 5, 1));
+            INSERT INTO Diem (MaHS, MaLop, MaMon, MaHK, MaNamHoc, Loai, Diem)
+            VALUES (@hs, @lop, @mon, @hk, @namHocDiem, 'TX', ROUND(5 + RAND(CHECKSUM(NEWID())) * 5, 1));
                 SET @i = @i + 1;
             END
 
-            INSERT INTO Diem (MaHS, MaMon, MaHK, Loai, Diem)
-            VALUES (@hs, @mon, @hk, 'GK', ROUND(5 + RAND(CHECKSUM(NEWID())) * 5, 1));
+            INSERT INTO Diem (MaHS, MaLop, MaMon, MaHK, MaNamHoc, Loai, Diem)
+            VALUES (@hs, @lop, @mon, @hk, @namHocDiem, 'GK', ROUND(5 + RAND(CHECKSUM(NEWID())) * 5, 1));
 
-            INSERT INTO Diem (MaHS, MaMon, MaHK, Loai, Diem)
-            VALUES (@hs, @mon, @hk, 'CK', ROUND(5 + RAND(CHECKSUM(NEWID())) * 5, 1));
+            INSERT INTO Diem (MaHS, MaLop, MaMon, MaHK, MaNamHoc, Loai, Diem)
+            VALUES (@hs, @lop, @mon, @hk, @namHocDiem, 'CK', ROUND(5 + RAND(CHECKSUM(NEWID())) * 5, 1));
 
             SET @hk = @hk + 1;
         END
@@ -238,7 +260,7 @@ BEGIN
         SET @mon = @mon + 1;
     END
 
-    FETCH NEXT FROM hs_cursor INTO @hs;
+    FETCH NEXT FROM hs_cursor INTO @hs, @lop, @namHocDiem;
 END
 
 CLOSE hs_cursor;

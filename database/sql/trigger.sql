@@ -1,4 +1,3 @@
-DROP TRIGGER IF EXISTS trg_GiaoVien_Insert;
 CREATE TRIGGER trg_GiaoVien_Insert
 ON GiaoVien
 AFTER INSERT
@@ -45,7 +44,6 @@ BEGIN
         ON gv.GV_ID = i.GV_ID;
 END;
 
-DROP TRIGGER IF EXISTS trg_HocSinh_Insert;
 CREATE TRIGGER trg_HocSinh_Insert
 ON HocSinh
 AFTER INSERT

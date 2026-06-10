@@ -4,9 +4,9 @@ import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 
 // Bộ lọc giới hạn độ dài chuỗi nhập
-public class bolocdodai extends DocumentFilter {
+public class locDoDai extends DocumentFilter {
     private int doDaiToiDa;
-    public bolocdodai(int doDaiToiDa) { this.doDaiToiDa = doDaiToiDa; }
+    public locDoDai(int doDaiToiDa) { this.doDaiToiDa = doDaiToiDa; }
 
     public void insertString(FilterBypass boLoc, int viTri, String chuoiNhap, AttributeSet thuocTinh) throws BadLocationException {
         if (chuoiNhap == null) return;

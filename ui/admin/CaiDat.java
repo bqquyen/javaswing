@@ -2,13 +2,13 @@ package ui.admin;
 
 import javax.swing.*;
 import java.awt.*;
-import ui.util.UIConfig;
+import ui.util.CauHinhGiaoDien;
 
-public class SettingsAdminUI extends JFrame {
+public class CaiDat extends JFrame {
     private final CardLayout contentLayout = new CardLayout();
     private final JPanel contentPanel = new JPanel(contentLayout);
 
-    public SettingsAdminUI() {
+    public CaiDat() {
         setTitle("Cài đặt hệ thống");
         setSize(980, 620);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -49,7 +49,7 @@ public class SettingsAdminUI extends JFrame {
 
         add(splitPane, BorderLayout.CENTER);
         contentLayout.show(contentPanel, "giao_dien");
-        UIConfig.prepareFrame(this);
+        CauHinhGiaoDien.prepareFrame(this);
     }
 
     private JButton createNavButton(String text, String card) {
@@ -76,7 +76,7 @@ public class SettingsAdminUI extends JFrame {
         JPanel body = new JPanel();
         body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
 
-        int macDinh = UIConfig.getFontSize();
+        int macDinh = CauHinhGiaoDien.getFontSize();
         JLabel lblFont = new JLabel("Cỡ chữ giao diện: " + macDinh);
         JSlider sldFont = new JSlider(12, 30, macDinh);
         sldFont.setMajorTickSpacing(3);
@@ -85,11 +85,11 @@ public class SettingsAdminUI extends JFrame {
         sldFont.setPaintLabels(true);
         sldFont.addChangeListener(e -> lblFont.setText("Cỡ chữ giao diện: " + sldFont.getValue()));
 
-        JCheckBox chkFullScreen = new JCheckBox("Mở cửa sổ ở chế độ toàn màn hình", UIConfig.isFullScreen());
+        JCheckBox chkFullScreen = new JCheckBox("Mở cửa sổ ở chế độ toàn màn hình", CauHinhGiaoDien.isFullScreen());
         JButton btnLuu = new JButton("Lưu cài đặt giao diện");
         btnLuu.addActionListener(e -> {
-            UIConfig.setFontSize(sldFont.getValue());
-            UIConfig.setFullScreen(chkFullScreen.isSelected());
+            CauHinhGiaoDien.setFontSize(sldFont.getValue());
+            CauHinhGiaoDien.setFullScreen(chkFullScreen.isSelected());
             JOptionPane.showMessageDialog(this,
                     "Đã lưu. Mở lại các cửa sổ để áp dụng cỡ chữ/toàn màn hình mới.");
         });

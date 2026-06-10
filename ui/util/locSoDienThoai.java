@@ -2,9 +2,9 @@ package ui.util;
 import javax.swing.text.*;
 
 // Bộ lọc chỉ cho nhập số điện thoại
-public class bolocsdt extends DocumentFilter {
+public class locSoDienThoai extends DocumentFilter {
     private int doDaiToiDa;
-    public bolocsdt(int doDaiToiDa) { this.doDaiToiDa = doDaiToiDa; }
+    public locSoDienThoai(int doDaiToiDa) { this.doDaiToiDa = doDaiToiDa; }
 
     @Override
     public void insertString(FilterBypass boLoc, int viTri, String chuoiNhap, AttributeSet thuocTinh) throws BadLocationException {

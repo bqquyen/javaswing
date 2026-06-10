@@ -3,8 +3,8 @@ package ui.util;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class timkiem {
-    private timkiem() {}
+public final class timKiem {
+    private timKiem() {}
 
     public static String boDau(String s) {
         if (s == null) return "";
@@ -25,29 +25,28 @@ public final class timkiem {
         return t;
     }
 
-    private static boolean laDayCon(String s, String q) {
-        int j = 0;
-        for (int i = 0; i < s.length() && j < q.length(); i++) {
-            if (s.charAt(i) == q.charAt(j)) j++;
-        }
-        return j == q.length();
-    }
-
+    /**
+     * Kiểm tra tìm kiếm với 1 token (không có khoảng trắng).
+     * Dùng substring (contains) thay vì subsequence (laDayCon) để tránh false positive.
+     */
     private static boolean khopMotToken(String text, String token) {
         if (token.isEmpty()) return true;
         String t = boDau(text);
         String q = boDau(token);
         if (t.contains(q)) return true;
         String khongKhoang = t.replace(" ", "");
-        if (khongKhoang.contains(q) || laDayCon(khongKhoang, q)) return true;
-        if (laDayCon(t, q)) return true;
+        if (khongKhoang.contains(q)) return true;
         for (String w : t.split("\\s+")) {
             if (w.isEmpty()) continue;
-            if (w.contains(q) || laDayCon(w, q)) return true;
+            if (w.contains(q)) return true;
         }
         return false;
     }
 
+    /**
+     * Kiểm tra tìm kiếm không theo thứ tự (nhiều token, có khoảng trắng).
+     * Mỗi token phải xuất hiện dưới dạng substring trong text hoặc trong 1 từ đơn.
+     */
     private static boolean khopKhongThuTu(String text, String query) {
         String[] tokens = boDau(query).split("\\s+");
         List<String> can = new ArrayList<>();
@@ -59,10 +58,10 @@ public final class timkiem {
         String noSpace = full.replace(" ", "");
         for (String token : can) {
             if (khopMotToken(text, token)) continue;
-            if (full.contains(token) || noSpace.contains(token) || laDayCon(noSpace, token)) continue;
+            if (full.contains(token) || noSpace.contains(token)) continue;
             boolean ok = false;
             for (String w : full.split("\\s+")) {
-                if (w.contains(token) || laDayCon(w, token)) { ok = true; break; }
+                if (w.contains(token)) { ok = true; break; }
             }
             if (!ok) return false;
         }
