@@ -20,10 +20,12 @@ public class TrangChuAdmin extends JFrame {
         setResizable(true);
         getContentPane().setBackground(new Color(0x262265));
 
-        // Content panels - bỏ "mh" (Quản lý môn)
+        // Content panels
         contentPanel.add(new BangDieuKhien(this), "dashboard");
         contentPanel.add(new BangDieuKhienGiaoVien(), "gv");
         contentPanel.add(new BangDieuKhienHocSinh(), "hs");
+        contentPanel.add(new BangDieuKhienLop(), "lop");
+        contentPanel.add(new BangDieuKhienMonHoc(), "mh");
         contentPanel.add(new BangDieuKhienDiem(), "diem");
         contentPanel.add(new BangDieuKhienCaiDat(), "settings");
 
